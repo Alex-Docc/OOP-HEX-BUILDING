@@ -1,27 +1,24 @@
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class ProfitManager : MonoBehaviour
 {
-    private List<IProfit> profitObjects = new List<IProfit>();
-    private List<Spot> spots = new List<Spot>();
-    private class Spot
-    {
-        public int ID;
-        public bool ON;
-    }
+    private List<ILifeCycleForProfit> profitObjects = new List<ILifeCycleForProfit>();
 
-    public void RegisterHex(Hex hex)
+    public void Register(ILifeCycleForProfit profitSource)
     {
-        if (!profitObjects.Contains(hex))
+        if (!profitObjects.Contains(profitSource))
         {
-            profitObjects.Add(hex);   
-            hex.F_SetSpotPlace(spots.Count);
+            profitObjects.Add(profitSource);
         }
     }
-    public void UnRegister(Hex hex)
+
+    public void Unregister(ILifeCycleForProfit profitSource)
     {
-        if (profitObjects.Contains(hex))
-        profitObjects.Insert(hex.F_GetSpotPlace(),hex);
+        if (profitObjects.Contains(profitSource))
+        {
+            profitObjects.Remove(profitSource);
+        }
     }
 }

@@ -172,7 +172,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 10
+    SpeedProfit: 8
     SubsoilPotential: 150
 --- !u!114 &81212991
 MonoBehaviour:
@@ -402,7 +402,7 @@ MonoBehaviour:
   specifications:
     ID: 1
     ValProfit: 10
-    SpeedProfit: 5
+    SpeedProfit: 4
     SubsoilPotential: 100
 --- !u!114 &619455811
 MonoBehaviour:
@@ -495,7 +495,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 10
+    SpeedProfit: 8
     SubsoilPotential: 150
 --- !u!114 &1018111947
 MonoBehaviour:
@@ -632,7 +632,7 @@ MonoBehaviour:
   specifications:
     ID: 1
     ValProfit: 10
-    SpeedProfit: 5
+    SpeedProfit: 4
     SubsoilPotential: 100
 --- !u!114 &1150940796
 MonoBehaviour:
@@ -725,8 +725,8 @@ MonoBehaviour:
   specifications:
     ID: 2
     ValProfit: 3
-    SpeedProfit: 2
-    SubsoilPotential: 40
+    SpeedProfit: 1
+    SubsoilPotential: 10
 --- !u!114 &1227232680
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -818,7 +818,7 @@ MonoBehaviour:
   specifications:
     ID: 1
     ValProfit: 10
-    SpeedProfit: 5
+    SpeedProfit: 4
     SubsoilPotential: 100
 --- !u!114 &1562281800
 MonoBehaviour:
@@ -911,8 +911,8 @@ MonoBehaviour:
   specifications:
     ID: 2
     ValProfit: 3
-    SpeedProfit: 2
-    SubsoilPotential: 40
+    SpeedProfit: 1
+    SubsoilPotential: 10
 --- !u!114 &1639505883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1083,7 +1083,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 10
+    SpeedProfit: 8
     SubsoilPotential: 150
 --- !u!114 &1954297236
 MonoBehaviour:
@@ -1176,8 +1176,8 @@ MonoBehaviour:
   specifications:
     ID: 2
     ValProfit: 3
-    SpeedProfit: 2
-    SubsoilPotential: 40
+    SpeedProfit: 1
+    SubsoilPotential: 10
 --- !u!114 &1962781806
 MonoBehaviour:
   m_ObjectHideFlags: 0

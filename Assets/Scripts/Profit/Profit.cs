@@ -1,9 +1,8 @@
 using UnityEngine;
 
-public interface IProfit
+public interface ILifeCycleForProfit
 {
-    void GetProfit(int val)
-    {
-        
-    }
+    void GetProfit(int val) { }
+    void LowProfitPotential(int val) { }
+    void LifeCycleEnd(int val) { }
 }
