@@ -172,7 +172,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 8
+    SpeedProfit: 9
     SubsoilPotential: 150
 --- !u!114 &81212991
 MonoBehaviour:
@@ -495,7 +495,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 8
+    SpeedProfit: 9
     SubsoilPotential: 150
 --- !u!114 &1018111947
 MonoBehaviour:
@@ -1083,7 +1083,7 @@ MonoBehaviour:
   specifications:
     ID: 3
     ValProfit: 25
-    SpeedProfit: 8
+    SpeedProfit: 9
     SubsoilPotential: 150
 --- !u!114 &1954297236
 MonoBehaviour:
