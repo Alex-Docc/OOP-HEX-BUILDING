@@ -32,17 +32,41 @@ public class Farm : MonoBehaviour, IObjectForProfit
 
     [SerializeField]
     private Specifications specifications;
+    private DragAndDropManager dropManager;
+    private SignsManager signsManager;
     private GameManager profitManager;
+    private MoneyManager moneyManager;
     private IDSpot iDSpot;
 
     public void OnEnable()
     {
-        SignsManager gameSing = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
+        signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
         profitManager = FindAnyObjectByType<GameManager>();
-        gameSing.OnSigns(this.GetType().Name);
+        moneyManager = FindAnyObjectByType<MoneyManager>();
+        dropManager = GetComponent<DragAndDropManager>();
 
-        //ResetObject();
+        signsManager.OnSigns(this.GetType().Name, workerMan);
+
+        InfoWorker();
+    }
+    public void InfoWorker()
+    {
+        dropManager.UpdateInfoOfObject(this, workerMan);
+    }
+    public void AddWorker()
+    {
+        workerMan++;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
+    }
+    public void RemoveWorker()
+    {
+        workerMan--;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
@@ -55,11 +79,13 @@ public class Farm : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
+        moneyManager.Plus(val);
+
         Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
     }
     public void LowProfitPotential(int val)
     {
-        // specifications.SubsoilPotential -= val;
+        specifications.SubsoilPotential -= val;
 
         Debug.Log(specifications.SubsoilPotential);
     }

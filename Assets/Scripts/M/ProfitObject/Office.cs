@@ -5,10 +5,10 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class Office : MonoBehaviour, IObjectForProfit, IBeginDragHandler, IDragHandler , IEndDragHandler, IDropHandler 
+public class Office : MonoBehaviour, IObjectForProfit 
 {
     [SerializeField]
-    private int workerMan = 0;
+    private int workerMan = 3;
 
     [System.Serializable]
     public class LevelLine
@@ -33,25 +33,39 @@ public class Office : MonoBehaviour, IObjectForProfit, IBeginDragHandler, IDragH
 
     [SerializeField]
     private Specifications specifications;
+    private DragAndDropManager dropManager;
+    private SignsManager signsManager;
     private GameManager profitManager;
     private IDSpot iDSpot;
 
     public void OnEnable()
     {
-        SignsManager gameSing = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
+        signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
         profitManager = FindAnyObjectByType<GameManager>();
-        gameSing.OnSigns(this.GetType().Name);
+        dropManager = GetComponent<DragAndDropManager>();
 
-        //ResetObject();    
+        signsManager.OnSigns(this.GetType().Name, workerMan);
+
+        InfoWorker(); 
+    }
+    public void InfoWorker()
+    {
+        dropManager.UpdateInfoOfObject(this,  workerMan);
     }
     public void AddWorker()
     {
         workerMan++;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
     }
     public void RemoveWorker()
     {
         workerMan--;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
@@ -97,29 +111,4 @@ public class Office : MonoBehaviour, IObjectForProfit, IBeginDragHandler, IDragH
         else { StartCoroutine(LifeCycle()); }
     }
 
-    public void OnBeginDrag(PointerEventData eventData)
-    {
-      
-    }
-
-    public void OnDrag(PointerEventData eventData)
-    {
-        Debug.Log("Держит");
-    }
-
-    public void OnEndDrag(PointerEventData eventData)
-    {
-        
-    }
-
-    public void OnDrop(PointerEventData eventData)
-    {
-        if (eventData.pointerDrag != null)
-        {
-             
-
-            Debug.Log("Рабочих - " + workerMan);
-            Debug.Log("В Оффисе - " + workerMan);
-        }
-    }
 }

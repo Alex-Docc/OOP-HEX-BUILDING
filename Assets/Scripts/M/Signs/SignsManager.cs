@@ -8,6 +8,7 @@ public class SignsManager : MonoBehaviour
 
     private Image image_Designation;
     private Image image_Back;
+    private Image image_Worker;
 
     private void Start()
     {
@@ -16,9 +17,16 @@ public class SignsManager : MonoBehaviour
 
         GameObject _2 = transform.GetChild(1).gameObject;
         image_Back = _2.GetComponent<Image>();
+
+        GameObject _3 = transform.GetChild(2).gameObject;
+        image_Worker = _3.GetComponent<Image>();
+
+        Debug.Log(image_Worker.gameObject.name);
     }
-    public void OnSigns(string name)
+    public void OnSigns(string name,int workerMan)
     {
+        InfoWorkers(workerMan);
+
         bool conf_1 = false;
         bool conf_2 = false;
 
@@ -45,7 +53,6 @@ public class SignsManager : MonoBehaviour
         image_Designation.enabled = true;
         image_Back.enabled = true;
 
-
         if (conf_1 == false) { Debug.Log($" !!! Name Error For Icons (Designation) For Current Name => {name}"); }
         if (conf_2 == false) { Debug.Log($" !!! Name Error For Icons (Back) For Current Name => {name}"); }
     }
@@ -53,5 +60,20 @@ public class SignsManager : MonoBehaviour
     {
         image_Designation.enabled = false;
         image_Back.enabled = false;
+    }
+    public void InfoWorkers(int val)
+    {
+        if(val > 0)
+        {
+            image_Worker.enabled = true;
+
+            Debug.Log("1");
+        }
+        else
+        {
+            image_Worker.enabled = false;
+
+            Debug.Log("2");
+        }
     }
 }

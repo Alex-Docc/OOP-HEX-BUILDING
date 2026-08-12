@@ -33,33 +33,56 @@ public class Sawmill : MonoBehaviour, IObjectForProfit
 
     [SerializeField]
     private Specifications specifications;
+    private DragAndDropManager dropManager;
+    private SignsManager signsManager;
+    private GameManager profitManager;
     private MoneyManager moneyManager;
-    private GameManager gameManager;
     private IDSpot iDSpot;
 
     public void OnEnable()
     {
-        SignsManager gameSing = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
+        signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
-        gameManager = FindAnyObjectByType<GameManager>();
+        profitManager = FindAnyObjectByType<GameManager>();
         moneyManager = FindAnyObjectByType<MoneyManager>();
+        dropManager = GetComponent<DragAndDropManager>();
 
-        gameSing.OnSigns(this.GetType().Name);
+        signsManager.OnSigns(this.GetType().Name, workerMan);
 
-        //ResetObject();    
+        InfoWorker();
+    }
+    public void InfoWorker()
+    {
+        dropManager.UpdateInfoOfObject(this, workerMan);
+    }
+    public void AddWorker()
+    {
+        workerMan++;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
+    }
+    public void RemoveWorker()
+    {
+        workerMan--;
+        InfoWorker();
+
+        signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
-       if (gameManager != null)
-       {
-            gameManager.Register(this);
-       }
-      
-       StartCoroutine(LifeCycle());
+        if (profitManager != null)
+        {
+            profitManager.Register(this);
+        }
+
+        StartCoroutine(LifeCycle());
     }
     public void GetProfit(int val)
     {
         moneyManager.Plus(val);
+
+        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
     }
     public void LowProfitPotential(int val)
     {
@@ -87,33 +110,8 @@ public class Sawmill : MonoBehaviour, IObjectForProfit
         GetProfit(specifications.ValProfit);
         LowProfitPotential(specifications.ValProfit);
 
-        if (specifications.SubsoilPotential <= 0) { gameManager.Unregister(this); LifeCycleEnd(); }
+        if (specifications.SubsoilPotential <= 0) { profitManager.Unregister(this); LifeCycleEnd(); }
         else { StartCoroutine(LifeCycle()); }
     }
 
-    public void OnBeginDrag(PointerEventData eventData)
-    {
-
-    }
-
-    public void OnDrag(PointerEventData eventData)
-    {
-        Debug.Log("Держит");
-    }
-
-    public void OnEndDrag(PointerEventData eventData)
-    {
-
-    }
-
-    public void OnDrop(PointerEventData eventData)
-    {
-        if (eventData.pointerDrag != null)
-        {
-            workerMan++;
-
-            Debug.Log("Рабочих - " + workerMan);
-            Debug.Log("В Оффисе - " + workerMan);
-        }
-    }
 }

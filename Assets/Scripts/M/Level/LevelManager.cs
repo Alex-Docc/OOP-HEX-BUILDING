@@ -10,7 +10,7 @@ public class LevelManager : MonoBehaviour
     private List<MonoBehaviour> allScripts_M = new List<MonoBehaviour>();
 
     private int IntForMapGeneration_Education; // 404 // 
-    private int IntForMapGeneration_Standard;
+    private int IntForMapGeneration_Standard; // On // 
     private int IntForMapGeneration_Travel; // 404 //
 
     private void Start()
@@ -29,14 +29,15 @@ public class LevelManager : MonoBehaviour
     {
         if (Keyboard.current.wKey.wasPressedThisFrame) // Test //
         {
-            int ranForOn = Random.Range(0, allScripts_I.Count);
+            int ranForOn = Random.Range(0, allScripts_I.Count - 1 );
 
             for(int i = 1; i < allScripts_I.Count; i++)
             {
                 allScripts_M[i].enabled = false;
             }
 
-            allScripts_M[ranForOn].enabled = true;
+            allScripts_M[allScripts_I.Count-1].enabled = true;
+            allScripts_M[ranForOn].enabled = true; 
         }
     }
 }
