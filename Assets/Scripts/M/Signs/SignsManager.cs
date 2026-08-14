@@ -9,6 +9,7 @@ public class SignsManager : MonoBehaviour
     private Image image_Designation;
     private Image image_Back;
     private Image image_Worker;
+    private Image image_WorkerCount;
 
     private void Start()
     {
@@ -20,6 +21,9 @@ public class SignsManager : MonoBehaviour
 
         GameObject _3 = transform.GetChild(2).gameObject;
         image_Worker = _3.GetComponent<Image>();
+
+        GameObject _4 = transform.GetChild(3).gameObject;
+        image_WorkerCount = _4.GetComponent<Image>();
 
         Debug.Log(image_Worker.gameObject.name);
     }
@@ -63,17 +67,16 @@ public class SignsManager : MonoBehaviour
     }
     public void InfoWorkers(int val)
     {
-        if(val > 0)
+        if (val > 0)
         {
-            image_Worker.enabled = true;
-
-            Debug.Log("1");
+            image_Worker.color = (Color.green);
         }
         else
         {
-            image_Worker.enabled = false;
-
-            Debug.Log("2");
+            image_Worker.color = (Color.gray);
         }
+
+        Text text = image_WorkerCount.gameObject.transform.GetChild(0).gameObject.GetComponent<Text>();
+        text.text = val.ToString();
     }
 }

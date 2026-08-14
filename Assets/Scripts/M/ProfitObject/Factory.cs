@@ -52,7 +52,7 @@ public class Factory : MonoBehaviour, IObjectForProfit
     }
     public void InfoWorker()
     {
-        dropManager.UpdateInfoOfObject(this, workerMan);
+        dropManager.UpdateInfoOfObject(this);
     }
     public void AddWorker()
     {
@@ -79,7 +79,10 @@ public class Factory : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
-        moneyManager.Plus(val);
+        if (workerMan > 0)
+        {
+            moneyManager.Plus(specifications.ValProfit * workerMan);
+        }
 
         Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
     }

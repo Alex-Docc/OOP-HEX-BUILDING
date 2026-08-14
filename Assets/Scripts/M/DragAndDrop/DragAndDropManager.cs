@@ -1,3 +1,4 @@
+using System.Net;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -8,6 +9,8 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     private GameObject gameObjectThis;
     private MonoBehaviour monoOder;
 
+    private Vector3 cacheVec;
+
     private int workmansNow;
 
     public bool isStartDrag;
@@ -17,35 +20,77 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
         gameObjectThis = GetComponent<GameObject>();
     }
-    public void UpdateInfoOfObject(MonoBehaviour mono,int workmans)
+    private void Update()
     {
-        workmansNow = workmans;
+        if (!isStartDrag) { return; }
+        else 
+        {
+            Vector3 start = transform.position;
 
+            Vector3 screenPosition = new Vector3(
+                cacheVec.x,
+                cacheVec.y,
+                -Camera.main.transform.position.z
+            );
+
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(screenPosition);
+            Vector2 endPoint = mouseWorld;
+            mouseWorld.z = start.z;
+
+            Vector2 direction = mouseWorld - start;
+            float distance = direction.magnitude;
+
+            direction.Normalize();
+
+            RaycastHit2D hit1 = Physics2D.Raycast(
+                endPoint,
+                direction,
+                0.01f
+            );
+            RaycastHit2D hit2 = Physics2D.Raycast(start, direction, distance);
+
+            if (hit1.collider != null)
+            {
+                if(hit1.collider.tag == "WorkObject")
+                {
+                    Debug.DrawRay(start, direction * distance, Color.green);
+                }
+                else
+                {
+                    Debug.DrawRay(start, direction * distance, Color.red);
+                }
+            }
+            if(hit2.collider != null) { Debug.DrawRay(start, direction * distance, Color.red); }
+        } 
+    }
+    public void UpdateInfoOfObject(MonoBehaviour mono)
+    {
         monoOder = mono;
 
-        var type = mono.GetType();
+        var type = monoOder.GetType();
 
         Component componentSp = GetComponent(type);
     }
     public void UpdateInfoRevers_Add()
     {
-       //var type = monoOder.GetType();
-       //
-       //Component componentSp = GetComponent(type);
-       //
-       //var method = componentSp.GetType().GetMethod("AddWorker"); 
-       //
-       //method.Invoke(componentSp, null);
+       var type = monoOder.GetType();
+       
+       Component componentSp = GetComponent(type);
+       
+       var method1 = componentSp.GetType().GetMethod("AddWorker");
+       method1.Invoke(componentSp, new object[] { 1 });
+
+       var method2 = componentSp.GetType().GetMethod("GetInfoWorker");
+       var vakss = method2.Invoke(componentSp,null);
     }
     public void UpdateInfoRevers_Remove()
     {
-       // var type = monoOder.GetType();
-       //
-       // Component componentSp = GetComponent(type);
-       //
-       // var method = componentSp.GetType().GetMethod("RemoveWorker");
-       //
-       // method.Invoke(componentSp, null);
+       var type = monoOder.GetType();
+       
+       Component componentSp = GetComponent(type);
+       
+       var method = componentSp.GetType().GetMethod("RemoveWorker");
+       method.Invoke(componentSp, new object[] { 1 });
     }
     public void OnBeginDrag(PointerEventData eventData)
     {
@@ -64,7 +109,7 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     }
     public void OnDrag(PointerEventData eventData)
     {
-       
+        cacheVec = eventData.position;
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -75,10 +120,10 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
         }
         else
         {
-            Debug.Log("Возврат на место");
-
-            isStartDrag = false;
+                 
         }
+
+        isStartDrag = false;
     }
 
     public void OnDrop(PointerEventData eventData)
@@ -88,17 +133,17 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
         GameObject Obj_1 = eventData.pointerDrag;
         GameObject Obj_2 = eventData.pointerEnter;
 
-        if (eventData.pointerEnter != null)
+        if (Obj_2 != null)
         {
-            Debug.Log(eventData.pointerEnter.name);
-
             DragAndDropManager dragAndDropS2 = Obj_2.GetComponentInParent<DragAndDropManager>();
 
             if (dragAndDropS2 != null)
             {
                 if(!dragAndDropS2.IsStartOrNot())
                 {
-                    this.UpdateInfoRevers_Remove();
+                    Debug.Log(dragAndDropS2.IsStartOrNot());
+
+                    Obj_1.GetComponent<DragAndDropManager>().UpdateInfoRevers_Remove();
                     dragAndDropS2.UpdateInfoRevers_Add();
 
                     isDropped = true;
@@ -107,12 +152,8 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
                 }
                 else
                 {
-                    Debug.Log("Был уложен обратно Далеко");
+                    Debug.Log("Был уложен обратно Близко");
                 }
-            }
-            else
-            {
-                Debug.Log("Был уложен обратно Близко");
             }
         }
     }

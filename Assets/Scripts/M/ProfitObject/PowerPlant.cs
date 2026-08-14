@@ -7,7 +7,7 @@ using UnityEngine;
 public class PowerPlant : MonoBehaviour, IObjectForProfit
 {
     [SerializeField]
-    private int workerMan = 0;
+    private int workerMan = 3;
 
     [System.Serializable]
     public class LevelLine
@@ -34,7 +34,7 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     private Specifications specifications;
     private DragAndDropManager dropManager;
     private SignsManager signsManager;
-    private GameManager profitManager;
+    private GameManager gameManager;
     private MoneyManager moneyManager;
     private IDSpot iDSpot;
 
@@ -42,46 +42,47 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     {
         signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
-        profitManager = FindAnyObjectByType<GameManager>();
+        gameManager = FindAnyObjectByType<GameManager>();
         moneyManager = FindAnyObjectByType<MoneyManager>();
         dropManager = GetComponent<DragAndDropManager>();
 
         signsManager.OnSigns(this.GetType().Name, workerMan);
 
+        ResetObject();
         InfoWorker();
     }
     public void InfoWorker()
     {
-        dropManager.UpdateInfoOfObject(this, workerMan);
+        dropManager.UpdateInfoOfObject(this);
     }
-    public void AddWorker()
+    public void AddWorker(int val)
     {
-        workerMan++;
+        workerMan -= val;
         InfoWorker();
 
         signsManager.InfoWorkers(workerMan);
     }
-    public void RemoveWorker()
+    public void RemoveWorker(int val)
     {
-        workerMan--;
+        workerMan -= val;
         InfoWorker();
 
         signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
-        if (profitManager != null)
+        if (gameManager != null)
         {
-            profitManager.Register(this);
+            gameManager.Register(this);
         }
 
         StartCoroutine(LifeCycle());
     }
     public void GetProfit(int val)
     {
-        moneyManager.Plus(val);
+        moneyManager.Plus(specifications.ValProfit * workerMan); 
 
-        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
+        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} " );
     }
     public void LowProfitPotential(int val)
     {
@@ -106,11 +107,15 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     {
         yield return new WaitForSeconds(specifications.SpeedProfit);
 
-        GetProfit(specifications.ValProfit);
-        LowProfitPotential(specifications.ValProfit);
+        if(workerMan > 0)
+        {
+            GetProfit(specifications.ValProfit);
+            LowProfitPotential(specifications.ValProfit);
 
-        if (specifications.SubsoilPotential <= 0) { profitManager.Unregister(this); LifeCycleEnd(); }
-        else { StartCoroutine(LifeCycle()); }
+            if (specifications.SubsoilPotential <= 0) { gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this); LifeCycleEnd(); }
+        }
+
+        StartCoroutine(LifeCycle());
     }
 
 }

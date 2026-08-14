@@ -35,51 +35,56 @@ public class Office : MonoBehaviour, IObjectForProfit
     private Specifications specifications;
     private DragAndDropManager dropManager;
     private SignsManager signsManager;
-    private GameManager profitManager;
+    private GameManager gameManager;
+    private MoneyManager moneyManager;
     private IDSpot iDSpot;
 
     public void OnEnable()
     {
         signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
-        profitManager = FindAnyObjectByType<GameManager>();
+        gameManager = FindAnyObjectByType<GameManager>();
+        moneyManager = FindAnyObjectByType<MoneyManager>();
         dropManager = GetComponent<DragAndDropManager>();
 
         signsManager.OnSigns(this.GetType().Name, workerMan);
 
-        InfoWorker(); 
+        GiveInfoObject();
+        ResetObject();
     }
-    public void InfoWorker()
+    private void GiveInfoObject()
     {
-        dropManager.UpdateInfoOfObject(this,  workerMan);
+        gameManager.UpdateInfoOfObject(this);
+        dropManager.UpdateInfoOfObject(this);
     }
-    public void AddWorker()
+    public int GetInfoWorker()
     {
-        workerMan++;
-        InfoWorker();
+        return workerMan;
+    }
+    public void AddWorker(int val)
+    {
+        workerMan += val;
 
         signsManager.InfoWorkers(workerMan);
     }
-    public void RemoveWorker()
+    public void RemoveWorker(int val)
     {
-        workerMan--;
-        InfoWorker();
+        workerMan -= val;
 
         signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
-        if (profitManager != null)
+        if (gameManager != null)
         {
-            profitManager.Register(this);
+            gameManager.Register(this);
         }
 
         StartCoroutine(LifeCycle());
     }
     public void GetProfit(int val)
     {
-
-        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
+        AddWorker(1);
     }
     public void LowProfitPotential(int val)
     {
@@ -102,13 +107,16 @@ public class Office : MonoBehaviour, IObjectForProfit
     }
     private IEnumerator LifeCycle()
     {
+
         yield return new WaitForSeconds(specifications.SpeedProfit);
 
         GetProfit(specifications.ValProfit);
         LowProfitPotential(specifications.ValProfit);
 
-        if (specifications.SubsoilPotential <= 0) { profitManager.Unregister(this); LifeCycleEnd(); }
-        else { StartCoroutine(LifeCycle()); }
+        // LifeCycleEnd(); //
+
+        { StartCoroutine(LifeCycle()); }
+
     }
 
 }

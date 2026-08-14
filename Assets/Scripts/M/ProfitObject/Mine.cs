@@ -7,7 +7,7 @@ using UnityEngine;
 public class Mine : MonoBehaviour, IObjectForProfit
 {
     [SerializeField]
-    private int workerMan = 0;
+    private int workerMan = 3;
 
     [System.Serializable]
     public class LevelLine
@@ -52,10 +52,12 @@ public class Mine : MonoBehaviour, IObjectForProfit
     }
     public void InfoWorker()
     {
-        dropManager.UpdateInfoOfObject(this, workerMan);
+        dropManager.UpdateInfoOfObject(this);
     }
     public void AddWorker()
     {
+        Debug.Log("Adds");
+
         workerMan++;
         InfoWorker();
 
@@ -63,6 +65,8 @@ public class Mine : MonoBehaviour, IObjectForProfit
     }
     public void RemoveWorker()
     {
+        Debug.Log("Mins");
+
         workerMan--;
         InfoWorker();
 
@@ -79,7 +83,10 @@ public class Mine : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
-        moneyManager.Plus(val);
+        if (workerMan > 0)
+        {
+            moneyManager.Plus(specifications.ValProfit * workerMan);
+        }
 
         Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
     }

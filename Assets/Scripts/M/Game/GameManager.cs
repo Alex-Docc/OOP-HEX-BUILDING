@@ -5,13 +5,14 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
+    private Office office;
     private WorkManager workManager;
     private StatsManager statsManager;
     private MoneyManager moneyManager;
 
     private List<IObjectForProfit> profitObjects = new List<IObjectForProfit>();
 
-    private int workerman = 0;
+    private int workerman_OFFIS = 0;
 
     public void Awake()
     {
@@ -31,7 +32,23 @@ public class GameManager : MonoBehaviour
     public void Update()
     {
         statsManager.StatsUpdata_Money(moneyManager.Val());
-        statsManager.StatsUpdata_Workers(workerman);
+        statsManager.StatsUpdata_Workers(workerman_OFFIS);
+    }
+
+    public void UpdateInfoOfObject(Office sp)
+    {
+        office = sp;
+    }
+
+    public void OfficeWorkersInfo(int val)
+    {
+        workerman_OFFIS = val;
+    }
+
+    public void ReturnWorkers(int val)
+    {
+        workerman_OFFIS += val;
+        office.AddWorker(1);
     }
 
     public void Register(IObjectForProfit profitSource)
