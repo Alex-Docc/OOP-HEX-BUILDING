@@ -49,13 +49,18 @@ public class Office : MonoBehaviour, IObjectForProfit
 
         signsManager.OnSigns(this.GetType().Name, workerMan);
 
+        GiveInfoWorkerMan();
         GiveInfoObject();
         ResetObject();
+    }
+    private void GiveInfoWorkerMan()
+    {
+        dropManager.UpdateInfoWorkerMan(workerMan);
     }
     private void GiveInfoObject()
     {
         gameManager.UpdateInfoOfObject(this);
-        dropManager.UpdateInfoOfObject(this);
+        dropManager.UpdateInfoOfObject(this, gameManager);
     }
     public int GetInfoWorker()
     {
@@ -66,12 +71,14 @@ public class Office : MonoBehaviour, IObjectForProfit
         workerMan += val;
 
         signsManager.InfoWorkers(workerMan);
+        dropManager.UpdateInfoWorkerMan(workerMan);
     }
     public void RemoveWorker(int val)
     {
         workerMan -= val;
 
         signsManager.InfoWorkers(workerMan);
+        dropManager.UpdateInfoWorkerMan(workerMan);
     }
     public void ResetObject()
     {
@@ -84,7 +91,7 @@ public class Office : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
-        AddWorker(1);
+        //AddWorker(1);
     }
     public void LowProfitPotential(int val)
     {

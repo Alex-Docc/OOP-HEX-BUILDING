@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using System.Collections;
 using System.Runtime.InteropServices;
 using Unity.Profiling;
@@ -15,7 +16,7 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
         public int lv;
     }
     [SerializeField]
-    public LevelLine levelLine;
+    public LevelLine levelLine = new LevelLine { lv = 0 };
 
     [System.Serializable]
     public class Specifications
@@ -53,11 +54,21 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     }
     public void InfoWorker()
     {
-        dropManager.UpdateInfoOfObject(this);
+        dropManager.UpdateInfoOfObject(this, gameManager);
+    }
+    public int GetInfoWorker()
+    {
+        return workerMan;
+    }
+    public void SetLevelLine(int val)
+    {
+        levelLine.lv += val;
+
+        dropManager.UpdateInfoOfLevel(levelLine.lv);
     }
     public void AddWorker(int val)
     {
-        workerMan -= val;
+        workerMan += val;
         InfoWorker();
 
         signsManager.InfoWorkers(workerMan);
@@ -80,15 +91,11 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
-        moneyManager.Plus(specifications.ValProfit * workerMan); 
-
-        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} " );
+        moneyManager.Plus(specifications.ValProfit * workerMan);
     }
     public void LowProfitPotential(int val)
     {
         specifications.SubsoilPotential -= val;
-
-        Debug.Log(specifications.SubsoilPotential);
     }
 
     public void LifeCycleEnd()
@@ -107,12 +114,12 @@ public class PowerPlant : MonoBehaviour, IObjectForProfit
     {
         yield return new WaitForSeconds(specifications.SpeedProfit);
 
-        if(workerMan > 0)
+        if (workerMan > 0)
         {
             GetProfit(specifications.ValProfit);
             LowProfitPotential(specifications.ValProfit);
 
-            if (specifications.SubsoilPotential <= 0) { gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this); LifeCycleEnd(); }
+            if (specifications.SubsoilPotential <= 0) { Debug.Log(workerMan + " 2222"); gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this, levelLine.lv); LifeCycleEnd(); }
         }
 
         StartCoroutine(LifeCycle());

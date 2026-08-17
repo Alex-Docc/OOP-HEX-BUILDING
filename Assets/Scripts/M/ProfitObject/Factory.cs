@@ -7,7 +7,7 @@ using UnityEngine;
 public class Factory : MonoBehaviour, IObjectForProfit
 {
     [SerializeField]
-    private int workerMan = 0;
+    private int workerMan = 3;
 
     [System.Serializable]
     public class LevelLine
@@ -15,7 +15,7 @@ public class Factory : MonoBehaviour, IObjectForProfit
         public int lv;
     }
     [SerializeField]
-    public LevelLine levelLine;
+    public LevelLine levelLine = new LevelLine { lv = 0 };
 
     [System.Serializable]
     public class Specifications
@@ -34,7 +34,7 @@ public class Factory : MonoBehaviour, IObjectForProfit
     private Specifications specifications;
     private DragAndDropManager dropManager;
     private SignsManager signsManager;
-    private GameManager profitManager;
+    private GameManager gameManager;
     private MoneyManager moneyManager;
     private IDSpot iDSpot;
 
@@ -42,55 +42,59 @@ public class Factory : MonoBehaviour, IObjectForProfit
     {
         signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
-        profitManager = FindAnyObjectByType<GameManager>();
+        gameManager = FindAnyObjectByType<GameManager>();
         moneyManager = FindAnyObjectByType<MoneyManager>();
         dropManager = GetComponent<DragAndDropManager>();
 
         signsManager.OnSigns(this.GetType().Name, workerMan);
 
+        ResetObject();
         InfoWorker();
     }
     public void InfoWorker()
     {
-        dropManager.UpdateInfoOfObject(this);
+        dropManager.UpdateInfoOfObject(this, gameManager);
     }
-    public void AddWorker()
+    public int GetInfoWorker()
     {
-        workerMan++;
+        return workerMan;
+    }
+    public void SetLevelLine(int val)
+    {
+        levelLine.lv += val;
+
+        dropManager.UpdateInfoOfLevel(levelLine.lv);
+    }
+    public void AddWorker(int val)
+    {
+        workerMan += val;
         InfoWorker();
 
         signsManager.InfoWorkers(workerMan);
     }
-    public void RemoveWorker()
+    public void RemoveWorker(int val)
     {
-        workerMan--;
+        workerMan -= val;
         InfoWorker();
 
         signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
     {
-        if (profitManager != null)
+        if (gameManager != null)
         {
-            profitManager.Register(this);
+            gameManager.Register(this);
         }
 
         StartCoroutine(LifeCycle());
     }
     public void GetProfit(int val)
     {
-        if (workerMan > 0)
-        {
-            moneyManager.Plus(specifications.ValProfit * workerMan);
-        }
-
-        Debug.Log($"Hex - {specifications.ID} - " + $" Get Profit - {specifications.ValProfit} ");
+        moneyManager.Plus(specifications.ValProfit * workerMan);
     }
     public void LowProfitPotential(int val)
     {
         specifications.SubsoilPotential -= val;
-
-        Debug.Log(specifications.SubsoilPotential);
     }
 
     public void LifeCycleEnd()
@@ -109,11 +113,15 @@ public class Factory : MonoBehaviour, IObjectForProfit
     {
         yield return new WaitForSeconds(specifications.SpeedProfit);
 
-        GetProfit(specifications.ValProfit);
-        LowProfitPotential(specifications.ValProfit);
+        if (workerMan > 0)
+        {
+            GetProfit(specifications.ValProfit);
+            LowProfitPotential(specifications.ValProfit);
 
-        if (specifications.SubsoilPotential <= 0) { profitManager.Unregister(this); LifeCycleEnd(); }
-        else { StartCoroutine(LifeCycle()); }
+            if (specifications.SubsoilPotential <= 0) { Debug.Log(workerMan + " 2222"); gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this, levelLine.lv); LifeCycleEnd(); }
+        }
+
+        StartCoroutine(LifeCycle());
     }
 
 }

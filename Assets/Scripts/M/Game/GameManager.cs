@@ -12,11 +12,12 @@ public class GameManager : MonoBehaviour
 
     private List<IObjectForProfit> profitObjects = new List<IObjectForProfit>();
 
+    public int LevelCanUp = 1;
     private int workerman_OFFIS = 0;
 
     public void Awake()
     {
-        // // GetAllScripts // //  
+        // GetAllScripts //   
 
         statsManager = transform.GetChild(0).gameObject.GetComponent<StatsManager>();
 
@@ -39,7 +40,10 @@ public class GameManager : MonoBehaviour
     {
         office = sp;
     }
-
+    public int GetInfoLevel()
+    {
+        return LevelCanUp;
+    }
     public void OfficeWorkersInfo(int val)
     {
         workerman_OFFIS = val;
@@ -47,8 +51,7 @@ public class GameManager : MonoBehaviour
 
     public void ReturnWorkers(int val)
     {
-        workerman_OFFIS += val;
-        office.AddWorker(1);
+        office.AddWorker(val);
     }
 
     public void Register(IObjectForProfit profitSource)
@@ -64,14 +67,23 @@ public class GameManager : MonoBehaviour
        }
     }  
 
-    public void Unregister(IObjectForProfit profitSource)
+    public void Unregister(IObjectForProfit profitSource,int lv)
     {
        if (profitObjects.Contains(profitSource))
        {
            profitObjects.Remove(profitSource);
 
-           if (profitObjects.Count == 0)
-           {
+            Debug.Log(lv);
+            Debug.Log(LevelCanUp);
+            if (lv >= LevelCanUp)
+            {
+                Debug.Log("Доступен новые обьекты для добычи LV++");
+                LevelCanUp++;
+            }
+
+            if (profitObjects.Count == 0)
+            {
+
                 Debug.Log("Все Обьекты Для Работы Закончены");
 
                 workManager.EndWork();
