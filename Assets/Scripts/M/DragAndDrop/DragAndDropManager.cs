@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Net;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Unity.VisualScripting;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -12,6 +10,8 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     private GameManager gameManager;
 
     private MonoBehaviour monoOder;
+
+    private RectTransform rectTransformThis;
 
     private Vector3 cacheVec;
 
@@ -25,7 +25,8 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private void Start()
     {
-        gameObjectThis = GetComponent<GameObject>();
+        gameObjectThis = gameObject;
+        rectTransformThis = gameObjectThis.GetComponent<RectTransform>();
     }
     private void Update()
     {
@@ -155,10 +156,11 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     }
     public void OnPointerUp(PointerEventData eventData)
     {
-        ///
+        rectTransformThis.DOScale(0.04f, 0.04f);
     }
     public void OnPointerDown(PointerEventData eventData)
     {
+        rectTransformThis.DOScale(0.038f, 0.04f);
         gameManager.UpdateInfoOfDetails(listDetals);
     }
     public void OnDrop(PointerEventData eventData)

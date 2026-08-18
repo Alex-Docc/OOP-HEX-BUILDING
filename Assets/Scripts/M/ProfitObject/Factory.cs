@@ -1,5 +1,7 @@
+using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -42,10 +44,13 @@ public class Factory : MonoBehaviour, IObjectForProfit
     private GameManager gameManager;
     private MoneyManager moneyManager;
 
+    private RectTransform rectTransformThis;
+
     public void OnEnable()
     {
         signsManager = transform.GetChild(0).gameObject.GetComponent<SignsManager>();
 
+        rectTransformThis = gameObject.GetComponent<RectTransform>();
         gameManager = FindAnyObjectByType<GameManager>();
         moneyManager = FindAnyObjectByType<MoneyManager>();
         dropManager = GetComponent<DragAndDropManager>();
@@ -114,6 +119,15 @@ public class Factory : MonoBehaviour, IObjectForProfit
     }
     public void GetProfit(int val)
     {
+        rectTransformThis.DOKill();
+        Sequence shake = DOTween.Sequence();
+
+        shake.Append(rectTransformThis.DORotate(new Vector3(0f, 0f, 1f), 0.07f)); 
+        shake.Append(rectTransformThis.DORotate(new Vector3(0f, 0f, -1f), 0.07f)); 
+        shake.Append(rectTransformThis.DORotate(new Vector3(0f, 0f, 1f), 0.07f)); 
+        shake.Append(rectTransformThis.DORotate(new Vector3(0f, 0f, -1f), 0.07f));
+        shake.Append(rectTransformThis.DORotate(Vector3.zero, 0.07f));
+
         ChanceAccident();
         ChanceNewWorker();
 
