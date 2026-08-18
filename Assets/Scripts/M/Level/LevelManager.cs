@@ -50,7 +50,7 @@ public class LevelManager : MonoBehaviour
                     allScripts_M[i].enabled = false;
                 }
 
-                int ranForOn = Random.Range(1, allScripts_I.Count - 2);
+                int ranForOn = 1; //int ranForOn = Random.Range(1, allScripts_I.Count - 2);
 
                 allScripts_M[allScripts_I.Count - 1].enabled = true;
                 allScripts_M[ranForOn].enabled = true;

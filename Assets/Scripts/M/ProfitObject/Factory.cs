@@ -1,10 +1,10 @@
 using System.Collections;
-using System.Runtime.InteropServices;
-using Unity.Profiling;
-using Unity.VisualScripting;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-public class Factory : MonoBehaviour, IObjectForProfit
+
+public class Factory : MonoBehaviour, IObjectForProfit 
 {
     [SerializeField]
     private int workerMan = 3;
@@ -24,19 +24,23 @@ public class Factory : MonoBehaviour, IObjectForProfit
         public int ValProfit;
         public float SpeedProfit;
         public int SubsoilPotential;
+        public int SubsoilPotentialStart;
     }
-    private class IDSpot
+    [System.Serializable]
+    public class IDDetails
     {
-        public int ID;
+        public int[] ID;
     }
 
     [SerializeField]
     private Specifications specifications;
+    [SerializeField]
+    private IDDetails iD_D;
+
     private DragAndDropManager dropManager;
     private SignsManager signsManager;
     private GameManager gameManager;
     private MoneyManager moneyManager;
-    private IDSpot iDSpot;
 
     public void OnEnable()
     {
@@ -50,6 +54,7 @@ public class Factory : MonoBehaviour, IObjectForProfit
 
         ResetObject();
         InfoWorker();
+        ResetDetails();
     }
     public void InfoWorker()
     {
@@ -61,23 +66,23 @@ public class Factory : MonoBehaviour, IObjectForProfit
     }
     public void SetLevelLine(int val)
     {
-        levelLine.lv += val;
+        levelLine.lv = val;
 
         dropManager.UpdateInfoOfLevel(levelLine.lv);
     }
     public void AddWorker(int val)
     {
         workerMan += val;
-        InfoWorker();
-
         signsManager.InfoWorkers(workerMan);
+
+        dropManager.UpdateInfoWorkerMan(workerMan);
     }
     public void RemoveWorker(int val)
     {
         workerMan -= val;
-        InfoWorker();
-
         signsManager.InfoWorkers(workerMan);
+
+        dropManager.UpdateInfoWorkerMan(workerMan);
     }
     public void ResetObject()
     {
@@ -88,9 +93,90 @@ public class Factory : MonoBehaviour, IObjectForProfit
 
         StartCoroutine(LifeCycle());
     }
+    public void ResetDetails() // You can see the implementation target ID in the DetailsManager script // 
+    {
+        int ChansForSkip_1 = Random.Range(0, 100);
+        int ChansForSkip_2 = Random.Range(0, 100);
+        int ChansForSkip_3 = Random.Range(0, 100);
+
+        bool _1 = true;
+        bool _2 = true;
+
+        iD_D.ID = new int[30]; 
+
+        if (ChansForSkip_1 > 10) { iD_D.ID[0] = Random.Range(1, 5); } else { iD_D.ID[0] = 0; _1 = false; }
+        if (ChansForSkip_2 > 30 && _1 == true) { iD_D.ID[1] = Random.Range(1, 5); } else { iD_D.ID[1] = 0; _2 = false; }
+        if (ChansForSkip_3 > 70 && _1 == true && _2 == true) { iD_D.ID[2] = Random.Range(1, 5); } else { iD_D.ID[2] = 0; }
+
+        List<int> listDetals = new List<int>(); listDetals.Add(iD_D.ID[0]); listDetals.Add(iD_D.ID[1]); listDetals.Add(iD_D.ID[2]);
+
+        dropManager.UpdateInfoOfDetals(listDetals);
+    }
     public void GetProfit(int val)
     {
-        moneyManager.Plus(specifications.ValProfit * workerMan);
+        ChanceAccident();
+        ChanceNewWorker();
+
+        int FinalProfit = specifications.ValProfit + ChanceMoreProfit() + ChanceLowProfit();
+
+        Debug.Log(FinalProfit);
+
+        moneyManager.Plus(FinalProfit * workerMan);
+    }
+    private bool ChanceForRestart() // 4 // (Influence)
+    {
+        int chanceForRestart = Random.Range(0, 100);
+
+        foreach (int gets in iD_D.ID) { if (gets == 4) { if (chanceForRestart > 80) { return true; } }; }
+
+        return false;
+    }
+    private int ChanceLowProfit() // 3 || 5 // (Influence)
+    {
+        int Debaf = 0;
+
+        foreach (int gets in iD_D.ID)
+        {
+            if (gets == 3) { Debaf -= (int)(specifications.ValProfit / 2); }
+
+            if (gets == 5) 
+            {
+                if (workerMan == 1) { Debaf -= specifications.ValProfit; }
+                if (workerMan == 2) { Debaf -= (int)(specifications.ValProfit / 2); }
+                if (workerMan == 3) { Debaf -= (int)(specifications.ValProfit / 3); }
+            } 
+        }
+
+        Debug.Log(Debaf);
+
+        return Debaf;
+    }
+
+    private int ChanceMoreProfit() // 1 // (Influence)
+    {
+        int moreProfit = Random.Range(0, 100);
+        
+        foreach (int gets in iD_D.ID) { if (gets == 1) { moreProfit += 20; } ;}
+
+        if (moreProfit > 90) { Debug.Log("2X"); return (specifications.ValProfit);  }
+
+        return 0;
+    }
+    private void ChanceAccident() // 2 || 3 // (Influence)
+    {
+        int chanceAccident = Random.Range(0, 100);
+
+        foreach (int gets in iD_D.ID) { if (gets == 2) { chanceAccident += 15; }; if (3 == gets) chanceAccident -= 25; }
+
+        if (chanceAccident > 95) { Debug.Log("ACCIDENT"); RemoveWorker(1); } 
+    }
+    private void ChanceNewWorker()
+    {
+        int chanceNewWorker = Random.Range(0, 100);
+
+        foreach (int gets in iD_D.ID) { if (gets == 2) { chanceNewWorker += 15; }; }
+
+        if (chanceNewWorker > 90) { Debug.Log("NEW WORKER"); AddWorker(1); }
     }
     public void LowProfitPotential(int val)
     {
@@ -101,13 +187,15 @@ public class Factory : MonoBehaviour, IObjectForProfit
     {
         Destroy(gameObject);
     }
-    public void F_SetSpotPlace(int val)
+    public void F_SetDetalsPlace(int val_1, int val_2, int val_3)
     {
-        iDSpot.ID = val;
+        iD_D.ID[0] = val_1;
+        iD_D.ID[1] = val_2;
+        iD_D.ID[2] = val_3;
     }
-    public int F_GetSpotPlace()
+    public IDDetails F_GetDetalsPlace()
     {
-        return iDSpot.ID;
+        return iD_D;
     }
     private IEnumerator LifeCycle()
     {
@@ -118,10 +206,18 @@ public class Factory : MonoBehaviour, IObjectForProfit
             GetProfit(specifications.ValProfit);
             LowProfitPotential(specifications.ValProfit);
 
-            if (specifications.SubsoilPotential <= 0) { Debug.Log(workerMan + " 2222"); gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this, levelLine.lv); LifeCycleEnd(); }
+            if (specifications.SubsoilPotential <= 0) 
+            {
+                if (ChanceForRestart() == false)
+                {
+                    gameManager.ReturnWorkers(workerMan); gameManager.Unregister(this, levelLine.lv); LifeCycleEnd();
+                }
+                else
+                {
+                    specifications.SubsoilPotential += specifications.SubsoilPotentialStart;
+                }
+            }
         }
-
         StartCoroutine(LifeCycle());
     }
-
 }

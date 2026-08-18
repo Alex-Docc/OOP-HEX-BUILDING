@@ -59,24 +59,20 @@ public class Mine : MonoBehaviour, IObjectForProfit
     {
         return workerMan;
     }
-    public void SetLevelLine(int val) 
+    public void SetLevelLine(int val)
     {
-        levelLine.lv += val;
+        levelLine.lv = val;
 
         dropManager.UpdateInfoOfLevel(levelLine.lv);
     }
     public void AddWorker(int val)
     {
         workerMan += val;
-        InfoWorker();
-
         signsManager.InfoWorkers(workerMan);
     }
     public void RemoveWorker(int val)
     {
         workerMan -= val;
-        InfoWorker();
-
         signsManager.InfoWorkers(workerMan);
     }
     public void ResetObject()
@@ -87,6 +83,10 @@ public class Mine : MonoBehaviour, IObjectForProfit
         }
 
         StartCoroutine(LifeCycle());
+    }
+        public void ResetDetails()
+    {
+
     }
     public void GetProfit(int val)
     {

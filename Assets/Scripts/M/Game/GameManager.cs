@@ -9,17 +9,19 @@ public class GameManager : MonoBehaviour
     private WorkManager workManager;
     private StatsManager statsManager;
     private MoneyManager moneyManager;
+    private DetailsManager detailsManager;
 
     private List<IObjectForProfit> profitObjects = new List<IObjectForProfit>();
 
-    public int LevelCanUp = 1;
+    private int LevelCanUp = 1;
     private int workerman_OFFIS = 0;
 
     public void Awake()
     {
         // GetAllScripts //   
 
-        statsManager = transform.GetChild(0).gameObject.GetComponent<StatsManager>();
+        detailsManager = GetComponentInChildren<DetailsManager>();
+        statsManager = GetComponentInChildren<StatsManager>();
 
         moneyManager = GetComponent<MoneyManager>();
         workManager = GetComponent<WorkManager>();
@@ -33,9 +35,11 @@ public class GameManager : MonoBehaviour
     public void Update()
     {
         statsManager.StatsUpdata_Money(moneyManager.Val());
-        statsManager.StatsUpdata_Workers(workerman_OFFIS);
     }
-
+    public void UpdateInfoOfDetails(List<int> listDetals)
+    {
+        detailsManager.UpdateInfoDetails(listDetals);
+    }
     public void UpdateInfoOfObject(Office sp)
     {
         office = sp;

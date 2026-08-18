@@ -89,6 +89,10 @@ public class Office : MonoBehaviour, IObjectForProfit
 
         StartCoroutine(LifeCycle());
     }
+    public void ResetDetails()
+    {
+
+    }
     public void GetProfit(int val)
     {
         //AddWorker(1);
@@ -96,8 +100,6 @@ public class Office : MonoBehaviour, IObjectForProfit
     public void LowProfitPotential(int val)
     {
         specifications.SubsoilPotential -= val;
-
-        Debug.Log(specifications.SubsoilPotential);
     }
 
     public void LifeCycleEnd()

@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using System.Net;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerDownHandler, IPointerUpHandler
 {
     private GameObject gameObjectThis;
 
@@ -13,6 +14,8 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     private MonoBehaviour monoOder;
 
     private Vector3 cacheVec;
+
+    private List<int> listDetals = new List<int>();
 
     private int workmansNow;
     private int levelNow;
@@ -85,6 +88,10 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
 
         gameManager = game;
     }
+    public void UpdateInfoOfDetals(List<int> list)
+    {
+        listDetals = list;
+    }
     public void UpdateInfoRevers_Add()
     {
        var type = monoOder.GetType();
@@ -115,7 +122,7 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
     }
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if(workmansNow <= 0)
+        if (workmansNow <= 0)
         {
             ///
         }
@@ -146,7 +153,14 @@ public class DragAndDropManager : MonoBehaviour, IBeginDragHandler, IDragHandler
 
         isStartDrag = false;
     }
-
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        ///
+    }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        gameManager.UpdateInfoOfDetails(listDetals);
+    }
     public void OnDrop(PointerEventData eventData)
     {
         isDropped = false;
